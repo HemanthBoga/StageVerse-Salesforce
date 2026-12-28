@@ -1,0 +1,28 @@
+# Salesforce CLI / Salesforce DX
+.sfdx/
+.sf/
+.localdevserver/
+.deploy/
+.retrieve/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+.DS_Store
+Thumbs.db
+
+# Node dependencies and build output
+node_modules/
+dist/
+coverage/
