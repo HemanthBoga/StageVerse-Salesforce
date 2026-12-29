@@ -1,0 +1,37 @@
+<template>
+    <lightning-card title="StageVerse Seat Allocation Console" icon-name="standard:event">
+        <div class="slds-p-around_medium">
+            <template if:true={events}>
+                <lightning-combobox
+                    label="Select Upcoming Event"
+                    value={selectedEventId}
+                    options={eventOptions}
+                    onchange={handleEventChange}>
+                </lightning-combobox>
+                <lightning-input
+                    type="number"
+                    label="Number of Seats"
+                    value={seatCount}
+                    min="1"
+                    onchange={handleSeatCountChange}>
+                </lightning-input>
+                <lightning-input
+                    type="email"
+                    label="Attendee Email"
+                    value={attendeeEmail}
+                    onchange={handleEmailChange}>
+                </lightning-input>
+                <div class="slds-m-top_medium">
+                    <lightning-button
+                        variant="brand"
+                        label="Reserve Seats"
+                        onclick={handleReserve}>
+                    </lightning-button>
+                </div>
+            </template>
+            <template if:true={message}>
+                <p class="slds-m-top_small">{message}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
