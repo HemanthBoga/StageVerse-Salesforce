@@ -61,7 +61,7 @@ StageVerse-Salesforce/
 
 ## Project team
 
-Hemanth, Tejaswini, Pravalika, Bhavana, and Akshaya.
+Hemanth
 
 ## Project status
 
