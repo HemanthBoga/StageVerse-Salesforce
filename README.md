@@ -1,68 +1,74 @@
 # StageVerse — Live Event Ticketing & Smart Seat Allocation Console
 
-StageVerse is a Salesforce project for managing live events, event-specific seat availability, and ticket-booking workflows. The project uses Salesforce custom objects, Apex, and Lightning Web Components (LWC).
+StageVerse is a Salesforce DX project for managing upcoming live events and real-time seat reservations using a custom Salesforce object, Apex, and a Lightning Web Component (LWC).
 
-## Objectives
+## Implemented Capabilities
 
-- Manage event information and publication status.
-- Maintain seat details such as row number and section.
-- Associate seats with individual events and track their status.
-- Provide a visual seat-selection experience.
-- Organize booking and ticket workflows using Salesforce data relationships and automation.
+- Query upcoming events (`Event_Date__c >= TODAY`) ordered by event date.
+- Display event details including event name, date, venue, total seats, and available seats.
+- Reserve seats atomically in Apex using `FOR UPDATE` row locking and decrement `Available_Seats__c` with input validation.
+- Provide an interactive Lightning Web Component (`seatAllocationConsole`) for browsing events and reserving seats.
 
-## Technology stack
+## Technology Stack
 
-- Salesforce Platform
-- Apex
-- Lightning Web Components (LWC)
+- Salesforce Platform (API version `61.0`, configured in `sfdx-project.json`)
+- Apex (`EventSeatController`, `EventSeatControllerTest`)
+- Lightning Web Components (`seatAllocationConsole`)
 - SOQL
-- Salesforce Flow and platform automation
 
-## Data model
+## Data Model
 
-The project work has included these objects:
+The current implementation uses the `Event__c` custom object:
 
-| Object | Purpose |
-|---|---|
-| Event | Stores event details such as date, start/end time, venue, ticket price, capacity, and status. |
-| Seat | Stores seat information, including row number and section. |
-| Event Seat | Associates a seat with an event and tracks its event-specific status. |
+| Field API Name | Type | Purpose |
+| :--- | :--- | :--- |
+| `Name` | Text | Event display name |
+| `Event_Date__c` | Date | Scheduled date of the event (queried for `>= TODAY`) |
+| `Venue__c` | Text | Event venue or location |
+| `Total_Seats__c` | Number | Total seat capacity for the event |
+| `Available_Seats__c` | Number | Remaining available seats (locked and decremented on reservation) |
 
-Booking and ticket object details should be added once their final schemas are confirmed.
+See [`docs/data-model.md`](docs/data-model.md) for full schema and Apex/LWC integration details.
 
-## Planned application experience
-
-The seat-map experience is intended to let a user select an event and view its seats, distinguishing available seats from booked seats. Apex methods and an LWC seat-map component have been part of the development work.
-
-## Suggested repository structure
+## Repository Structure
 
 ```text
 StageVerse-Salesforce/
 ├── README.md
-├── force-app/
-│   └── main/
-│       └── default/
-│           ├── classes/
-│           ├── lwc/
-│           ├── objects/
-│           └── flows/
-└── docs/
-    ├── data-model.md
-    └── setup-guide.md
+├── sfdx-project.json
+├── docs/
+│   ├── data-model.md
+│   └── setup-guide.md
+└── force-app/
+    └── main/
+        └── default/
+            ├── classes/
+            │   ├── EventSeatController.cls
+            │   ├── EventSeatController.cls-meta.xml
+            │   └── EventSeatControllerTest.cls
+            └── lwc/
+                └── seatAllocationConsole/
+                    ├── seatAllocationConsole.html
+                    ├── seatAllocationConsole.js
+                    └── seatAllocationConsole.js-meta.xml
 ```
 
-## Setup
+## Setup & Deployment
 
-1. Use a Salesforce Developer Org or another authorized Salesforce environment.
-2. Add the confirmed Salesforce metadata and source files to the Salesforce DX project structure.
-3. Deploy the metadata to your org using your chosen Salesforce development workflow.
-4. Configure the required records and relationships.
-5. Test event selection, seat availability, and booking behavior in the target org.
+1. Ensure the `Event__c` custom object and fields (`Event_Date__c`, `Venue__c`, `Total_Seats__c`, `Available_Seats__c`) exist in your target org.
+2. Authenticate and deploy the Salesforce DX source (`force-app` package directory, API version `61.0` in `sfdx-project.json`):
+   ```bash
+   sf org login web --alias stageverse-dev
+   sf project deploy start --source-dir force-app --target-org stageverse-dev
+   ```
+3. Run the Apex unit tests:
+   ```bash
+   sf apex run test --tests EventSeatControllerTest --target-org stageverse-dev --result-format human
+   ```
+4. Add the `seatAllocationConsole` LWC to a Lightning App, Home, or Record page in Lightning App Builder.
 
-## Project team
+See [`docs/setup-guide.md`](docs/setup-guide.md) for detailed setup instructions.
 
-Hemanth
+## Project Team
 
-## Project status
-
-This README is an initial project overview. Add the verified Salesforce metadata, Apex classes, LWC source, configuration, sample data, and screenshots as they are finalized. This repository does not yet claim to contain a complete or production-deployed implementation.
+- **Hemanth** — Architecture, Apex, LWC, and Salesforce DX implementation
